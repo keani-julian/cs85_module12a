@@ -25,7 +25,7 @@
             <option value="meta description" @selected(old('type') === 'meta description')>Meta Description</option>
             <option value="email subject line" @selected(old('type') === 'email subject line')>Email Subject Line</option>
         </select>
-
+ 
         <label for="tone" class="block font-medium mt-3">Tone:</label>
         <select name="tone" id="tone" class="border w-full p-2 mt-1">
             <option value="professional" @selected(old('tone') === 'professional')>Professional</option>
