@@ -1,5 +1,7 @@
 # CS 85 — Module 12A: AI Content Generator Reflections
 
+### GitHub Repo: https://github.com/keani-julian/cs85_module12a
+
 ### Overview
 A small Laravel app that writes AI generated marketing copy for you with the use of a free Google Gemini API key. 
 
