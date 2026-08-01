@@ -1,58 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CS 85 — Module 12A: AI Content Generator Reflections
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+### Overview
+A small Laravel app that writes AI generated marketing copy for you with the use of a free Google Gemini API key. 
 
-## About Laravel
+With this app, you can choose three content types (blog post, meta description, or email subject line) and three tones (professional, casual, or humorous). The prompt changes based on both choices. 
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Personally, the outcome of this project was cool and fun for me to see and work with. 
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Screenshot of app in action
 
-## Learning Laravel
+![The AI Content Generator with a generated blog post draft](module12a-sc.png)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Setup Instructions
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**You'll need:** PHP 8.2+, Composer, and a free Gemini API key.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Getting a free Gemini API key
 
-## Agentic Development
+1. Go to [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
+2. Sign in with a Google account
+3. Click **Create API key** and copy it right away
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+No credit card required.
+
+### Mac
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/keani-julian/cs85_module12.git
+cd cs85_module12
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Windows
 
-## Contributing
+Same steps, but two commands are different:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```cmd
+copy .env.example .env
+type nul > database\database.sqlite
+```
 
-## Code of Conduct
+Everything else is identical.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Add your key
 
-## Security Vulnerabilities
+Open `.env` and fill in your key:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
+GEMINI_API_KEY=paste_your_key_here
+GEMINI_API_URL=https://generativelanguage.googleapis.com/v1beta
+GEMINI_MODEL=gemini-flash-latest
+```
 
-## License
+### Run it
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+With Laravel Herd the site is served automatically. Otherwise:
+
+```bash
+php artisan serve
+```
+
+Then open **/ai-form** — so `http://blog-ai.test/ai-form` with Herd, or `http://localhost:8000/ai-form` without.
+
+## Reflection
+
+**1. How did the AI output change when I modified the tone or role in the prompt?**
+
+More than I expected. I set a different "role" for each tone (e.g. a professional tech blogger, a friendly conversational writer, or a witty copywriter) and that one sentence changed the whole feel of the output. The professional version used full sentences and a measured voice. The casual one used contractions and talked to me directly. The humorous tone actually generated not-so-bad iterations. 
+
+**2. How did my prompt differ across the three content types, and why?**
+
+Each type needed a different specs. The blog post asks for 400–600 words with subheadings and a conclusion. The meta description asks for one line of about 155 characters with no quotation marks, because that's what fits in a search result. The email subject line asks for under 60 characters and nothing else. Without those constraints the model wrote a paragraph every time, no matter what I picked. Being specific about format mattered more than being specific about topic.
+
+**3. What would I improve about the API integration for a production app?**
+
+Three things I ran into while building it:
+
+- **Watch for model deprecations.** The model in the original instructions had already been retired and returned a 404. Keeping the model name in `.env` made it a one-line fix, but a real app should log a warning or fall back automatically instead of just failing.
+
+- **Give the user feedback while waiting.** A blog post takes 10–20 seconds and the page just sits there. A loading spinner/bar/animation would go a long way for the user.
+
+- I'd also **cache repeated requests** so asking for the same thing twice doesn't spend two API calls.
